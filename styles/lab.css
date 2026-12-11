@@ -7,8 +7,8 @@
 @media (max-width: 700px) { .lab-rib-more { display: none; } }
 
 /* Fotos reales de producto: fondo blanco, sin recortar el envase */
-.p-media img.lab-img, .pdp-main img.lab-img, .cart-line .thumb img.lab-img, .mini-media img.lab-img { object-fit: contain; background: #fff; padding: 6%; }
-.p-media:has(img.lab-img), .pdp-main:has(img.lab-img) { background: #fff; }
+.p-media img.lab-img, .pdp-main img.lab-img, .cart-line .thumb img.lab-img, .mini-media img.lab-img { object-fit: contain; background: var(--ivory); padding: 6%; }
+.p-media:has(img.lab-img), .pdp-main:has(img.lab-img) { background: var(--ivory); box-shadow: inset 0 0 0 1px var(--line); }
 
 /* Etiquetas de prueba */
 .lab-test { display: inline-block; margin-left: .4rem; padding: .1rem .45rem; border-radius: var(--r-pill); background: var(--butter); color: var(--ink); font: 600 .62rem/1.4 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; vertical-align: middle; white-space: nowrap; }
@@ -29,7 +29,7 @@
 
 /* Galería de la ficha */
 .pdp-thumbs { display: flex; gap: var(--s-2); overflow-x: auto; padding: 2px 2px var(--s-2); }
-.pdp-thumb { flex: 0 0 64px; height: 80px; border: 0; border-radius: var(--r-md); background: #fff; padding: 0; cursor: pointer; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.pdp-thumb { flex: 0 0 64px; height: 80px; border: 0; border-radius: var(--r-md); background: var(--ivory); padding: 0; cursor: pointer; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
 .pdp-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
 .pdp-thumb.is-on { box-shadow: inset 0 0 0 2px var(--brand); }
 
@@ -84,7 +84,7 @@
 @media (prefers-reduced-motion: reduce) { .co-spin { animation: none; } }
 .co-lines { list-style: none; display: grid; gap: var(--s-3); }
 .co-lines li { display: grid; grid-template-columns: 56px 1fr auto; gap: var(--s-3); align-items: center; font-size: .88rem; }
-.co-thumb { position: relative; height: 68px; border-radius: var(--r-md); background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.co-thumb { position: relative; height: 68px; border-radius: var(--r-md); background: var(--ivory); box-shadow: inset 0 0 0 1px var(--line); }
 .co-thumb img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
 .co-thumb b { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--brand); color: var(--ivory); font-size: .7rem; display: grid; place-items: center; }
 .co-result { display: grid; gap: var(--s-4); padding: var(--s-6); border-radius: var(--r-lg); background: var(--white); }
