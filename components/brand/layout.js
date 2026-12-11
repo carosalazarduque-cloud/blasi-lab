@@ -3,6 +3,7 @@
 import { CONFIG } from '../../lib/config.js';
 import { cart } from '../commerce/cart.js';
 import { getProducts } from '../../lib/store.js';
+import { imageFor } from '../../lib/catalog.js';
 import { formatPrice, escapeHTML } from '../../lib/format.js';
 import { artSVG } from '../commerce/product-card.js';
 import { NAV, COPY, categoryById } from '../../lib/brand-copy.js';
@@ -47,7 +48,8 @@ function headerHTML() {
       </div>
     </div>
   </header>
-  ${CONFIG.devMode ? '<p class="demo-flag" role="note">Demo · productos y políticas de ejemplo</p>' : ''}
+  ${CONFIG.lab ? '<p class="lab-ribbon" role="note"><b>BLASI LAB</b> · demo<span class="lab-rib-more"> · copia de prueba · precios, inventario y pagos simulados · nada se cobra</span></p>' : ''}
+  ${CONFIG.devMode && !CONFIG.lab ? '<p class="demo-flag" role="note">Demo · productos y políticas de ejemplo</p>' : ''}
   <div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menú">
     <div class="top"><span class="wordmark">BLASI</span><button class="pill pill--brand" style="background:var(--ivory);color:var(--brand)" type="button" data-close-menu aria-label="Cerrar menú">Cerrar ${ICON.close}</button></div>
     <nav aria-label="Menú completo">${MENU.map((n, i) => `<a href="${n.href}"${n.openPlay ? ` data-open-play="${n.openPlay}"` : ''}${n.accent ? ` class="${n.accent}"` : ''}><small>${String(i + 1).padStart(2, '0')}</small><span class="m-t">${n.title}<em class="m-k">${n.label}</em></span></a>`).join('')}</nav>
@@ -233,14 +235,14 @@ async function renderDrawer() {
     if (!p) return '';
     subtotal += (p.price || 0) * l.qty;
     return `<li class="mini-line">
-      <a class="mini-media" href="producto.html?id=${p.id}">${p.images?.length ? `<img src="${p.images[0].url}" alt="">` : artSVG(p.art, { label: false })}</a>
+      <a class="mini-media" href="producto.html?id=${p.id}">${imageFor(p, l.tone) ? `<img class="lab-img" src="${imageFor(p, l.tone).url}" alt="">` : artSVG(p.art, { label: false })}</a>
       <div><p class="mini-name">${escapeHTML(p.name)}</p><p class="muted small">${l.tone ? escapeHTML(l.tone) + ' · ' : ''}Cant. ${l.qty}</p>
       <button class="text-btn" type="button" data-remove="${l.key}">Quitar</button></div>
       <p class="mini-price">${formatPrice((p.price || 0) * l.qty)}</p></li>`;
   }).join('')}</ul>`;
   foot.innerHTML = `<div class="sum-row"><span>Subtotal</span><b>${formatPrice(subtotal)}</b></div>
     <p class="muted small">Envío e impuestos se calculan al finalizar (por confirmar).</p>
-    <a class="btn btn--block" href="carrito.html">Ver carrito y pagar <span class="arrow">→</span></a>`;
+    <a class="btn btn--block" href="carrito.html">Ver carrito y pagar (demo) <span class="arrow">→</span></a>`;
   body.querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', () => { cart.remove(b.dataset.remove); renderDrawer(); }));
 }
 
@@ -260,7 +262,7 @@ document.addEventListener('click', async (e) => {
   const products = await getProducts();
   const p = products.find((x) => x.id === btn.dataset.quickAdd);
   if (!p) return;
-  const res = cart.add(p, p.tones?.[0]?.name || null, 1);
+  const res = cart.add(p, btn.dataset.tone || p.tones?.[0]?.name || null, 1);
   if (res.ok) { toast(COPY.added); openCart(); }
   else toast(res.reason === 'agotado' ? COPY.soldOut : COPY.stockLimit(res.max));
 });

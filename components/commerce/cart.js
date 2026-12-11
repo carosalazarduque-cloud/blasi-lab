@@ -22,14 +22,15 @@ export const cart = {
     const items = read();
     const key = lineKey(product.id, tone);
     const line = items.find((l) => l.key === key);
-    const max = Math.max(0, product.stock ?? 99);
+    // LAB: el inventario es por variante (tono) cuando existe.
+    const v = product.tones?.find((x) => x.name === tone);
+    const max = Math.max(0, v?.stock ?? product.stock ?? 99);
     if (max === 0) return { ok: false, reason: 'agotado' };
     if (line) {
       if (line.qty + qty > max) { line.qty = max; write(items); return { ok: false, reason: 'stock', max }; }
       line.qty += qty;
     } else {
-      const t = product.tones?.find((x) => x.name === tone);
-      items.push({ key, id: product.id, tone, qty: Math.min(qty, max), variantId: t?.variantId || product.variantId || null });
+      items.push({ key, id: product.id, tone, sku: v?.sku || null, qty: Math.min(qty, max), variantId: v?.variantId || product.variantId || null });
     }
     write(items);
     return { ok: true };

@@ -92,7 +92,7 @@ function render() {
   $('[data-title]').innerHTML = s.q ? `Resultados para <em>“${escapeHTML(s.q)}”</em>` : cat ? `${escapeHTML(cat.title)} <small class="cat-k">${escapeHTML(cat.name)}</small> <em class="cat-tag">${escapeHTML(cat.blurb)}</em>` : `${NAV.shop.title}. <em>Todo lo que te mereces.</em>`;
   const shopName = `${NAV.shop.title} · ${NAV.shop.label}`;
   $('[data-crumb]').textContent = cat ? `${shopName} / ${cat.name}` : shopName;
-  document.title = `${cat ? `${cat.title} · ${cat.name}` : shopName} — BLASI`;
+  document.title = `${cat ? `${cat.title} · ${cat.name}` : shopName} — BLASI LAB`;
   $('[data-count]').textContent = `${list.length} ${list.length === 1 ? 'producto' : 'productos'}`;
 
   // Chips de filtros activos

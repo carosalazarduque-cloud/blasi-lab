@@ -42,11 +42,16 @@ export function artSVG(art = { shape: 'bottle', a: '#E8D6D5', b: '#641D35' }, { 
 export function productCard(p) {
   const soldOut = p.stock === 0;
   const cat = CATEGORIES.find((c) => c.id === p.category)?.name || p.category;
-  const media = p.images?.length
-    ? `<img src="${p.images[0].url}" alt="${escapeHTML(p.images[0].altText || p.name)}" loading="lazy" width="600" height="800">`
+  const first = (p.tones || []).find((t) => t.stock !== 0) || p.tones?.[0];
+  const firstImg = first?.image || p.images?.[0];
+  const media = firstImg
+    ? `<img class="${p.lab ? 'lab-img' : ''}" src="${firstImg.url}" alt="${escapeHTML(firstImg.altText || p.name)}" loading="lazy" width="600" height="800" data-card-img>`
     : artSVG(p.art);
-  const swatches = (p.tones || []).filter((t) => t.hex).slice(0, 4)
-    .map((t) => `<span class="sw" style="--c:${t.hex}" title="${escapeHTML(t.name)}"></span>`).join('');
+  // LAB: selector de tono en la tarjeta (cambia la foto y lo que agrega «Agregar +»).
+  const opts = (p.tones || []).length > 1;
+  const swatches = opts
+    ? (p.tones || []).map((t) => `<button type="button" class="sw sw-btn${t === first ? ' is-on' : ''}${t.stock === 0 ? ' is-out' : ''}" style="--c:${t.hex || '#fff'}" title="${escapeHTML(t.name)}${t.stock === 0 ? ' · agotado' : ''}" aria-label="Tono ${escapeHTML(t.name)}${t.stock === 0 ? ' (agotado)' : ''}" aria-pressed="${t === first}" data-card-tone="${escapeHTML(t.name)}" data-img="${t.image?.url || ''}"></button>`).join('')
+    : (p.tones || []).filter((t) => t.hex).slice(0, 4).map((t) => `<span class="sw" style="--c:${t.hex}" title="${escapeHTML(t.name)}"></span>`).join('');
   return `<article class="p-card${soldOut ? ' is-soldout' : ''}" data-id="${p.id}">
     <a class="p-media" href="producto.html?id=${encodeURIComponent(p.id)}" aria-label="${escapeHTML(p.name)}" data-cursor="Ver">
       ${media}
@@ -57,15 +62,35 @@ export function productCard(p) {
         <p class="label muted">${escapeHTML(p.brand)} · ${escapeHTML(cat)}</p>
         <h3 class="p-name"><a href="producto.html?id=${encodeURIComponent(p.id)}">${escapeHTML(p.name)}</a></h3>
       </div>
-      <p class="p-price">${formatPrice(p.price)}</p>
+      <p class="p-price">${formatPrice(p.price)}${p.testPrice ? '<small class="lab-test">Precio de prueba</small>' : ''}</p>
     </div>
+    ${opts ? `<p class="muted small p-tone-name">${escapeHTML(p.optionName || 'Tono')}: <b data-card-tone-name>${escapeHTML(first.name)}</b></p>` : ''}
     <div class="p-foot">
-      <span class="p-swatches" aria-hidden="true">${swatches}</span>
-      <button class="p-quick" type="button" data-quick-add="${p.id}" ${soldOut ? 'disabled' : ''} aria-label="${soldOut ? `${escapeHTML(p.name)}: agotado` : `Agregar ${escapeHTML(p.name)} al carrito`}">
+      <span class="p-swatches"${opts ? ` role="group" aria-label="Elegir ${escapeHTML((p.optionName || 'tono').toLowerCase())}"` : ' aria-hidden="true"'}>${swatches}</span>
+      <button class="p-quick" type="button" data-quick-add="${p.id}" data-tone="${escapeHTML(first?.name || '')}" ${soldOut ? 'disabled' : ''} aria-label="${soldOut ? `${escapeHTML(p.name)}: agotado` : `Agregar ${escapeHTML(p.name)} al carrito`}">
         ${soldOut ? COPY.soldOut.info : 'Agregar +'}
       </button>
     </div>
   </article>`;
+}
+
+// LAB: clic en un tono de la tarjeta → cambia foto, nombre y el tono que se agrega.
+if (typeof document !== 'undefined' && !window.__labCardTones) {
+  window.__labCardTones = true;
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-card-tone]');
+    if (!b) return;
+    const card = b.closest('.p-card');
+    card.querySelectorAll('[data-card-tone]').forEach((x) => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+    const im = card.querySelector('[data-card-img]');
+    if (im && b.dataset.img) im.src = b.dataset.img;
+    const nm = card.querySelector('[data-card-tone-name]'); if (nm) nm.textContent = b.dataset.cardTone;
+    const add = card.querySelector('[data-quick-add]');
+    const out = b.classList.contains('is-out');
+    add.dataset.tone = b.dataset.cardTone;
+    add.disabled = out;
+    add.textContent = out ? COPY.soldOut.info : 'Agregar +';
+  });
 }
 
 export function skeletonCards(n = 8) {
