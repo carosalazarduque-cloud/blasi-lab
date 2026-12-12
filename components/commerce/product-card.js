@@ -49,8 +49,11 @@ export function productCard(p) {
     : artSVG(p.art);
   // LAB: selector de tono en la tarjeta (cambia la foto y lo que agrega «Agregar +»).
   const opts = (p.tones || []).length > 1;
+  // Sin color confirmado (o «Versión»): el botón muestra el nombre corto en vez de un círculo inventado.
+  const asText = opts && (p.optionName === 'Versión' || p.tones.some((t) => !t.hex));
+  const short = (n) => n.replace(/^\d+\s*-?\s*/, '');
   const swatches = opts
-    ? (p.tones || []).map((t) => `<button type="button" class="sw sw-btn${t === first ? ' is-on' : ''}${t.stock === 0 ? ' is-out' : ''}" style="--c:${t.hex || '#fff'}" title="${escapeHTML(t.name)}${t.stock === 0 ? ' · agotado' : ''}" aria-label="Tono ${escapeHTML(t.name)}${t.stock === 0 ? ' (agotado)' : ''}" aria-pressed="${t === first}" data-card-tone="${escapeHTML(t.name)}" data-img="${t.image?.url || ''}"></button>`).join('')
+    ? (p.tones || []).map((t) => `<button type="button" class="sw sw-btn${asText ? ' sw-text' : ''}${t === first ? ' is-on' : ''}${t.stock === 0 ? ' is-out' : ''}" style="--c:${t.hex || 'transparent'}" title="${escapeHTML(t.name)}${t.stock === 0 ? ' · agotado' : ''}" aria-label="${escapeHTML(p.optionName || 'Tono')} ${escapeHTML(t.name)}${t.stock === 0 ? ' (agotado)' : ''}" aria-pressed="${t === first}" data-card-tone="${escapeHTML(t.name)}" data-img="${t.image?.url || ''}">${asText ? escapeHTML(short(t.name)) : ''}</button>`).join('')
     : (p.tones || []).filter((t) => t.hex).slice(0, 4).map((t) => `<span class="sw" style="--c:${t.hex}" title="${escapeHTML(t.name)}"></span>`).join('');
   return `<article class="p-card${soldOut ? ' is-soldout' : ''}" data-id="${p.id}">
     <a class="p-media" href="producto.html?id=${encodeURIComponent(p.id)}" aria-label="${escapeHTML(p.name)}" data-cursor="Ver">
