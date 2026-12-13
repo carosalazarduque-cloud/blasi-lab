@@ -2,7 +2,7 @@
 // Reglas (BLASI_PLAY_Actualizado.md §3):
 //  · Solo durante la campaña (campaignState().popup). Nunca en carrito ni checkout.
 //  · Aparece apenas abre la página (en cuanto sus estilos están listos), sin bloquear el render.
-//  · Máximo una vez por sesión; si se descarta, no vuelve a salir solo en esta campaña y navegador.
+//  · Máximo una vez por sesión; si se descarta, vuelve a salir 24 h después (decisión de Carolina, 12-dic-2026).
 //  · Cierra con X, Escape, clic fuera y «Ahora no, preciosa.»; devuelve el foco y no toca el scroll.
 //  · Si hay otro panel abierto (menú, búsqueda, carrito, Experiencia BLASI) espera a que se cierre.
 import { PLAY_COPY as T } from '../../lib/play/copy.js';
@@ -11,6 +11,8 @@ import { CAMPAIGN, campaignState } from '../../lib/play/campaign.js';
 const html = document.documentElement;
 const SEEN_SESSION = 'blasi-play-popup-session';
 const DISMISSED = `blasi-play-popup-dismissed:${CAMPAIGN.id}`;
+const SNOOZE_MS = 24 * 60 * 60 * 1000; // descartado: descansa 24 h
+const snoozed = () => { const t = Number(store(localStorage, DISMISSED)); return Number.isFinite(t) && t > 0 && Date.now() - t < SNOOZE_MS; };
 const store = (s, k, v) => { try { if (v === undefined) return s.getItem(k); s.setItem(k, v); } catch { return null; } return null; };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const page = location.pathname.split('/').pop() || 'index.html';
@@ -20,7 +22,7 @@ export function shouldShowPopup() {
   if (!campaignState().popup) return false;
   if (/^(carrito|play|checkout)/.test(page)) return false;
   if (forced) return true;
-  return !store(sessionStorage, SEEN_SESSION) && !store(localStorage, DISMISSED);
+  return !store(sessionStorage, SEEN_SESSION) && !snoozed();
 }
 
 const busy = () => document.body.classList.contains('lock') || html.classList.contains('xp-lock') || html.classList.contains('play-lock');
