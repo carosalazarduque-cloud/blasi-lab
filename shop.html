@@ -46,15 +46,17 @@
     <section aria-label="Productos">
       <div class="toolbar">
         <div class="active-filters" data-active></div>
-        <div style="display:flex;gap:.6rem;align-items:center">
+        <div class="toolbar-actions">
           <button type="button" class="btn btn--ghost filters-toggle" data-open-filters style="min-height:42px">Filtros</button>
-          <label for="sort" class="sr-only">Ordenar</label>
-          <select id="sort" class="select" data-sort>
-            <option value="featured">Destacados</option>
-            <option value="new">Novedades</option>
-            <option value="price-asc">Precio: menor a mayor</option>
-            <option value="price-desc">Precio: mayor a menor</option>
-          </select>
+          <label class="sort-pill">
+            <span class="sort-pill__k">Ordenar</span>
+            <select id="sort" data-sort>
+              <option value="featured">Destacados</option>
+              <option value="new">Novedades</option>
+              <option value="price-asc">Precio: menor a mayor</option>
+              <option value="price-desc">Precio: mayor a menor</option>
+            </select>
+          </label>
         </div>
       </div>
       <div class="p-grid" data-grid aria-busy="true"></div>

@@ -56,7 +56,7 @@ export function productCard(p) {
     ? (p.tones || []).map((t) => `<button type="button" class="sw sw-btn${asText ? ' sw-text' : ''}${t === first ? ' is-on' : ''}${t.stock === 0 ? ' is-out' : ''}" style="--c:${t.hex || 'transparent'}" title="${escapeHTML(t.name)}${t.stock === 0 ? ' · agotado' : ''}" aria-label="${escapeHTML(p.optionName || 'Tono')} ${escapeHTML(t.name)}${t.stock === 0 ? ' (agotado)' : ''}" aria-pressed="${t === first}" data-card-tone="${escapeHTML(t.name)}" data-img="${t.image?.url || ''}">${asText ? escapeHTML(short(t.name)) : ''}</button>`).join('')
     : (p.tones || []).filter((t) => t.hex).slice(0, 4).map((t) => `<span class="sw" style="--c:${t.hex}" title="${escapeHTML(t.name)}"></span>`).join('');
   return `<article class="p-card${soldOut ? ' is-soldout' : ''}" data-id="${p.id}">
-    <a class="p-media" href="producto.html?id=${encodeURIComponent(p.id)}" aria-label="${escapeHTML(p.name)}" data-cursor="Ver">
+    <a class="p-media" href="producto.html?id=${encodeURIComponent(p.id)}" aria-label="${escapeHTML(p.name)}">
       ${media}
       <span class="p-flags">${p.placeholder ? '<span class="ph-badge">Placeholder</span>' : ''}${p.isNew ? '<span class="chip chip--new">Nuevo</span>' : ''}${soldOut ? `<span class="chip chip--out" title="${COPY.soldOut.quip}">${COPY.soldOut.info}</span>` : ''}</span>
     </a>

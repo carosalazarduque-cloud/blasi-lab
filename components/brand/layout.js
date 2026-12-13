@@ -72,7 +72,6 @@ function headerHTML() {
     <div class="drawer-foot" data-drawer-foot></div>
   </aside>
   <div class="toast-zone" aria-live="polite" role="status"></div>
-  <div class="cursor" aria-hidden="true"><div class="cursor-ring"></div><div class="cursor-dot"></div></div>
   <div class="page-veil out" aria-hidden="true"></div>`;
 }
 
@@ -287,33 +286,6 @@ export function observeReveals(root = document) {
   els.forEach((el) => io.observe(el));
 }
 observeReveals();
-
-/* ---------------- Cursor ---------------- */
-if (!reducedMotion && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  html.classList.add('has-cursor');
-  const cur = document.querySelector('.cursor');
-  const ring = cur.querySelector('.cursor-ring');
-  const dot = cur.querySelector('.cursor-dot');
-  let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y, craf = 0;
-  addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; cur.classList.remove('is-hidden'); if (!craf) craf = requestAnimationFrame(loop); }, { passive: true });
-  document.addEventListener('pointerleave', () => cur.classList.add('is-hidden'));
-  document.addEventListener('pointerover', (e) => {
-    const t = e.target.closest('a, button, [data-cursor], input, select, label');
-    // [data-cursor-plain]: el cursor no se convierte en botón flotante (lista de categorías)
-    cur.classList.toggle('is-link', Boolean(t) && !e.target.closest('[data-cursor-plain]'));
-    ring.textContent = t?.dataset.cursor || '';
-  });
-  // el bucle solo corre mientras el anillo alcanza al puntero; quieto, no gasta frames
-  function loop() {
-    rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
-    if (Math.abs(x - rx) < 0.1 && Math.abs(y - ry) < 0.1) { rx = x; ry = y; }
-    dot.style.transform = `translate(${x}px, ${y}px)`;
-    ring.style.transform = `translate(${rx}px, ${ry}px)`;
-    craf = rx === x && ry === y ? 0 : requestAnimationFrame(loop);
-  }
-  loop();
-  // posiciona el contenedor en 0,0; los hijos se mueven
-}
 
 /* ---------------- Transición entre páginas ---------------- */
 const veil = document.querySelector('.page-veil');

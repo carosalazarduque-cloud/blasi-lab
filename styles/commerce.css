@@ -67,7 +67,24 @@ body.lock { overflow: hidden; }
 .range-row { display: flex; justify-content: space-between; font-size: .85rem; }
 input[type="range"] { width: 100%; accent-color: var(--ink); }
 .toolbar { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); margin-bottom: var(--s-5); flex-wrap: wrap; }
-.toolbar .select { width: auto; min-height: 42px; padding-block: .4rem; }
+.shop-layout > section { min-width: 0; } /* la columna no se estira con el contenido */
+.toolbar-actions { display: flex; gap: .6rem; align-items: center; }
+.sort-pill {
+  position: relative; display: inline-flex; align-items: center; gap: .6rem; min-height: 42px; padding: 0 2.5rem 0 1.15rem;
+  border-radius: var(--r-pill); background: var(--white); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); cursor: pointer;
+  transition: background var(--t-micro), box-shadow var(--t-micro);
+}
+.sort-pill::after { content: ''; position: absolute; right: 1.1rem; top: 50%; width: 7px; height: 7px; margin-top: -6px; border-right: 1.5px solid var(--brand); border-bottom: 1.5px solid var(--brand); transform: rotate(45deg); pointer-events: none; }
+.sort-pill__k { font: 600 .62rem/1 var(--font-ui); letter-spacing: .16em; text-transform: uppercase; color: var(--brand); }
+.sort-pill select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; padding: .6rem 0; font: 600 .85rem/1.2 var(--font-ui); color: var(--ink); cursor: pointer; outline: none; }
+.sort-pill:hover { background: var(--butter); }
+.sort-pill:focus-within { box-shadow: inset 0 0 0 1px var(--brand), 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent); }
+@media (max-width: 960px) {
+  .toolbar-actions { width: 100%; }
+  .toolbar-actions .filters-toggle { flex: 0 0 auto; }
+  .sort-pill { flex: 1; min-width: 0; }
+  .sort-pill select { flex: 1; min-width: 0; font-size: 1rem; } /* 16px: iPhone no hace zoom */
+}
 .active-filters { display: flex; flex-wrap: wrap; gap: .4rem; }
 .active-filters button { display: inline-flex; gap: .4rem; align-items: center; padding: .3rem .7rem; border-radius: var(--r-pill); background: var(--white); border: 1px solid var(--line); font-size: .78rem; }
 .empty-state { text-align: center; padding: var(--s-9) var(--s-5); border: 1px dashed var(--line); border-radius: var(--r-xl); }
