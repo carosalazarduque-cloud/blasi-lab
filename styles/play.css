@@ -97,6 +97,18 @@ html.play-lock, html.play-lock body { overflow: hidden; }
 .bp-sub { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.25rem, 2.6vw, 2rem); letter-spacing: -.02em; }
 .bp-in { opacity: 0; animation: bp-fade .7s var(--ease-out) forwards; animation-delay: calc(.2s + var(--d) * 80ms); }
 .bp-intro-side { display: grid; gap: var(--s-4); justify-items: start; padding-bottom: .6rem; }
+/* cuenta (demo) */
+.bp-title--sm { font-size: clamp(2.6rem, 7vw, 6rem); }
+.bp-form { width: 100%; max-width: 28rem; gap: var(--s-3); }
+.bp-form label { display: grid; gap: .35rem; width: 100%; font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.bp-form .input { font-size: 1rem; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.bp-code-in { font-family: var(--font-display); font-size: 1.6rem !important; letter-spacing: .4em !important; max-width: 11rem; }
+.bp-err { min-height: 1.2em; font-size: .85rem; font-weight: 600; color: var(--brand); }
+.bp-err:empty { display: none; }
+.bp-link { background: none; border: 0; padding: 0; color: inherit; font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.bp-link:hover { color: var(--brand); }
+.bp-who { font-size: .95rem; }
+.bp-code--light { background: var(--white); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 .bp-support { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.15rem, 1.8vw, 1.45rem); letter-spacing: -.02em; line-height: 1.15; max-width: 22ch; }
 .bp-slogan { font-size: .9rem; font-weight: 600; opacity: .7; }
 .bp-terms { width: 100%; display: grid; gap: .6rem; padding-block: var(--s-4); border-block: 1px solid var(--line); }

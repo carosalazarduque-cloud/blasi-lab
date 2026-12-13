@@ -8,6 +8,7 @@ import { requestReward, track } from '../../lib/play/commerce.js';
 import { escapeHTML } from '../../lib/format.js';
 import { termsHTML } from './terms.js';
 import { CONFIG } from '../../lib/config.js';
+import { currentAccount, requestCode, verifyCode, signOut, playOf, recordPlay, validEmail } from '../../lib/account.js';
 
 const html = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -94,7 +95,7 @@ function onKey(e) {
 }
 
 function trap(e) {
-  const f = [...el.querySelectorAll('a[href],button:not([disabled])')].filter((n) => n.offsetParent !== null);
+  const f = [...el.querySelectorAll('a[href],button:not([disabled]),input:not([disabled])')].filter((n) => n.offsetParent !== null);
   if (!f.length) return;
   const first = f[0], last = f[f.length - 1];
   if (!el.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
@@ -140,6 +141,7 @@ function renderIntro(animated = true) {
         ${state.rewards ? `<p class="bp-support">${T.support}</p>` : ''}
         <p class="bp-note">${T.official}</p>
         ${termsHTML(state)}
+        ${whoHTML()}
         <button class="bp-btn" type="button" data-bp-start>${T.start} <span aria-hidden="true">↗</span></button>
         ${state.phase === 'live' ? `<p class="bp-slogan">${T.campaignSlogan}</p>` : ''}
       </div>
@@ -157,11 +159,18 @@ function wireStart(host) {
     else if (e.target.closest('[data-bp-next]')) next();
     else if (e.target.closest('[data-bp-copy]')) copyCode(e.target.closest('[data-bp-copy]'));
     else if (e.target.closest('[data-bp-obsession]')) track('catalog_click', {});
+    else if (e.target.closest('[data-bp-signout]')) { signOut(); renderIntro(); }
+    else if (e.target.closest('[data-bp-back]')) renderIntro();
+    else if (e.target.closest('[data-bp-relogin]')) renderLogin();
   };
+  host.onsubmit = (e) => { e.preventDefault(); if (e.target.matches('[data-bp-login]')) sendCode(e.target); else if (e.target.matches('[data-bp-code]')) checkCode(e.target); };
 }
 
 function startRound() {
   if (busyScreen) return;
+  if (!currentAccount()) { renderLogin(); return; }
+  if (playOf(CAMPAIGN.id)) { renderPlayed(); return; }
+  recordPlay(CAMPAIGN.id, { startedAt: Date.now() }); // cuenta desde que empieza: cerrar a mitad no da otro intento
   let previous = [];
   try { previous = JSON.parse(sessionStorage.getItem(LAST)) || []; } catch { /* sin storage */ }
   round = createRound({ previous });
@@ -235,6 +244,7 @@ async function renderResult() {
   busyScreen = true;
   const reward = await requestReward(round, n);
   busyScreen = false;
+  recordPlay(CAMPAIGN.id, { finishedAt: Date.now(), hits: n, score: pts, reward: reward.kind === 'coupon' ? { code: reward.code, percent: reward.percent, expiresAt: reward.expiresAt } : null });
   if (reward.kind === 'coupon') track('coupon_issued', { percent: reward.percent, demo: Boolean(reward.demo), repeated: Boolean(reward.repeated) });
 
   swap(`
@@ -247,11 +257,94 @@ async function renderResult() {
       </div>
       <div class="bp-result-side">
         ${rewardHTML(reward)}
-        <button class="bp-btn ${reward.kind === 'coupon' ? 'bp-btn--ghost' : ''}" type="button" data-bp-replay>${T.replay} <span aria-hidden="true">↻</span></button>
+        ${reward.kind === 'coupon' ? '' : '<a class="bp-btn" href="shop.html">Ir a la tienda <span aria-hidden="true">→</span></a>'}
+        <p class="bp-fine">Ese fue tu intento de esta campaña: uno por cuenta.</p>
         <p class="bp-tags">${T.hashtags}</p>
       </div>
     </section>`, '#bp-title');
   if (reward.kind === 'coupon' || n === ROUND) setTimeout(confetti, reduced ? 0 : 260);
+}
+
+/* ---------------- Cuenta (demo) ---------------- */
+const first = (a) => escapeHTML((a?.name || a?.email || '').split(' ')[0]);
+
+function whoHTML() {
+  const a = currentAccount();
+  return a
+    ? `<p class="bp-who">Juegas como <b>${first(a)}</b> · <button class="bp-link" type="button" data-bp-signout>No soy yo</button></p>`
+    : '<p class="bp-who">Para jugar entras con tu cuenta BLASI: un intento por clienta en toda la campaña.</p>';
+}
+
+function renderLogin(msg = '') {
+  swap(`
+    <section class="bp-intro bp-login">
+      <div class="bp-intro-main">
+        <p class="bp-k">Tu cuenta BLASI</p>
+        <h2 id="bp-title" class="bp-title bp-title--sm" tabindex="-1">Primero, ¿quién eres?</h2>
+        <p class="bp-sub">Un intento por clienta en toda la campaña. Sin trampa, preciosa.</p>
+      </div>
+      <form class="bp-intro-side bp-form" data-bp-login novalidate>
+        <label>Nombre<input class="input" name="name" autocomplete="given-name" maxlength="60" required></label>
+        <label>Correo<input class="input" name="email" type="email" autocomplete="email" maxlength="120" required></label>
+        <p class="bp-err" data-bp-err role="alert">${escapeHTML(msg)}</p>
+        <button class="bp-btn" type="submit">Enviarme el código <span aria-hidden="true">→</span></button>
+        <p class="bp-demo">Demo: no enviamos correos. El código aparece aquí mismo.</p>
+        <button class="bp-link" type="button" data-bp-back>← Volver</button>
+      </form>
+    </section>`, '#bp-title');
+}
+
+function sendCode(form) {
+  const name = form.name.value.trim(), email = form.email.value.trim();
+  const err = form.querySelector('[data-bp-err]');
+  if (!name) { err.textContent = 'Dinos tu nombre. Así sabemos a quién felicitar.'; form.name.focus(); return; }
+  if (!validEmail(email)) { err.textContent = 'Ese correo no se ve bien. Revísalo.'; form.email.focus(); return; }
+  const code = requestCode(email, name);
+  swap(`
+    <section class="bp-intro bp-login">
+      <div class="bp-intro-main">
+        <p class="bp-k">Tu cuenta BLASI</p>
+        <h2 id="bp-title" class="bp-title bp-title--sm" tabindex="-1">Revisa tu correo.</h2>
+        <p class="bp-sub">Te mandamos un código de 4 números a <b>${escapeHTML(email)}</b>.</p>
+      </div>
+      <form class="bp-intro-side bp-form" data-bp-code novalidate>
+        <p class="bp-demo">Demo · tu código es <b>${code}</b></p>
+        <label>Código<input class="input bp-code-in" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="4" required></label>
+        <p class="bp-err" data-bp-err role="alert"></p>
+        <button class="bp-btn" type="submit">Entrar y jugar <span aria-hidden="true">↗</span></button>
+        <button class="bp-link" type="button" data-bp-relogin>Cambiar correo</button>
+      </form>
+    </section>`, '.bp-code-in');
+}
+
+function checkCode(form) {
+  const r = verifyCode(form.code.value);
+  if (!r.ok) {
+    if (r.reason === 'expired') { renderLogin('El código venció. Pide uno nuevo.'); return; }
+    form.querySelector('[data-bp-err]').textContent = 'Ese código no es. Revísalo con calma.';
+    form.code.select(); return;
+  }
+  track('sign_in', {});
+  startRound();
+}
+
+function renderPlayed() {
+  const a = currentAccount(), p = playOf(CAMPAIGN.id) || {};
+  swap(`
+    <section class="bp-intro">
+      <div class="bp-intro-main">
+        <p class="bp-k">Hola, ${first(a)}</p>
+        <h2 id="bp-title" class="bp-title bp-title--sm" tabindex="-1">Ya jugaste esta campaña.</h2>
+        <p class="bp-sub">Un intento por clienta. Las reglas son las reglas, aunque las hayamos inventado nosotras.</p>
+      </div>
+      <div class="bp-intro-side">
+        <p class="bp-note">${p.hits != null ? `Tu resultado: <b>${p.hits} de ${ROUND}</b> aciertos.` : 'Tu intento quedó registrado, aunque no lo terminaste.'}</p>
+        ${p.reward ? `<p class="bp-k">Tu código: −${p.reward.percent} %</p>
+        <div class="bp-code bp-code--light"><code data-code>${escapeHTML(p.reward.code)}</code><button class="bp-copy" type="button" data-bp-copy>Copiar código</button></div>` : ''}
+        <a class="bp-btn" href="shop.html">Ir a la tienda <span aria-hidden="true">→</span></a>
+        <button class="bp-link" type="button" data-bp-signout>No soy ${first(a)} · cerrar sesión</button>
+      </div>
+    </section>`, '#bp-title');
 }
 
 function hintHTML() {
