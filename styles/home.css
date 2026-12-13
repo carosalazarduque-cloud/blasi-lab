@@ -189,17 +189,17 @@ html.reduced .xp, html.reduced .xp-card, html.reduced .xp-line { transition: non
 
 /* ---------- Categorías: lista editorial ---------- */
 .cat-list { list-style: none; border-top: 1px solid var(--line); }
-.cat-row a {
+.cat-row > a {
   position: relative; display: grid; grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 22rem) 3rem; align-items: center; gap: var(--s-5);
   padding-block: clamp(1.25rem, 2.6vw, 2.25rem); border-bottom: 1px solid var(--line); text-decoration: none; overflow: hidden;
 }
 /* barrido borgoña que entra desde abajo al pasar el cursor */
-.cat-row a::before { content: ''; position: absolute; inset: 0; background: var(--brand); transform: scaleY(0); transform-origin: bottom; transition: transform .55s var(--ease-out); z-index: -1; }
-.cat-row a > * { transition: color .35s, transform .55s var(--ease-out); }
-.cat-row a:hover::before, .cat-row a:focus-visible::before { transform: scaleY(1); }
-.cat-row a:hover > *, .cat-row a:focus-visible > * { color: var(--ivory); }
-.cat-row a:hover .c-main, .cat-row a:focus-visible .c-main { transform: translateX(1.5rem); }
-.cat-row a:hover .c-arrow { transform: translateX(-.25rem) rotate(-45deg); }
+.cat-row > a::before { content: ''; position: absolute; inset: 0; background: var(--brand); transform: scaleY(0); transform-origin: bottom; transition: transform .55s var(--ease-out); z-index: -1; }
+.cat-row > a > * { transition: color .35s, transform .55s var(--ease-out); }
+.cat-row > a:hover::before, .cat-row > a:focus-visible::before { transform: scaleY(1); }
+.cat-row > a:hover > *, .cat-row > a:focus-visible > * { color: var(--ivory); }
+.cat-row > a:hover .c-main, .cat-row > a:focus-visible .c-main { transform: translateX(1.5rem); }
+.cat-row > a:hover .c-arrow { transform: translateX(-.25rem) rotate(-45deg); }
 .cat-row { position: relative; isolation: isolate; }
 .c-num { font-size: .75rem; font-weight: 600; color: var(--brand); padding-left: .25rem; }
 .c-main { display: grid; gap: .55rem; min-width: 0; }
@@ -209,9 +209,30 @@ html.reduced .xp, html.reduced .xp-card, html.reduced .xp-line { transition: non
 .c-blurb { font-size: .95rem; opacity: .75; }
 .c-arrow { font-size: 1.5rem; justify-self: end; padding-right: .25rem; }
 .cat-row.reveal { transform: translateY(40px); transition-delay: calc(var(--i) * .06s); }
+.cat-intro { font-family: var(--font-display); font-size: clamp(1.1rem, 1.6vw, 1.4rem); color: var(--brand); max-width: 26ch; }
+.c-num { display: grid; gap: .2rem; font-family: var(--font-display); font-size: clamp(1.3rem, 2vw, 1.9rem); letter-spacing: -.03em; line-height: 1; }
+.c-num small { font-family: var(--font-ui); font-size: .58rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.cat-row > a { grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 22rem) 3rem; }
+/* productos del problema, a la vista */
+.cat-rail {
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * var(--rail-gap)) / 4); --rail-gap: clamp(.8rem, 1.6vw, 1.6rem); gap: var(--rail-gap);
+  padding-block: var(--s-5) clamp(2rem, 4vw, 3.5rem); border-bottom: 1px solid var(--line);
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.cat-rail::-webkit-scrollbar { display: none; }
+.cat-rail > * { scroll-snap-align: start; min-width: 0; }
+.cat-rail .p-card { height: 100%; }
+.cat-more {
+  display: grid; place-content: center; justify-items: center; gap: .6rem; min-height: 100%; border-radius: var(--r-xl);
+  background: var(--brand); color: var(--ivory); font-family: var(--font-display); font-size: clamp(1.3rem, 2vw, 1.8rem); text-decoration: none; letter-spacing: -.02em;
+  transition: background var(--t-micro), color var(--t-micro);
+}
+.cat-more:hover { background: var(--butter); color: var(--brand); }
+.cat-rail:has(> .cat-more) { grid-auto-columns: calc((100% - 4 * var(--rail-gap)) / 4.6); }
 
 @media (max-width: 860px), (hover: none) {
-  .cat-row a { grid-template-columns: 2.25rem minmax(0, 1fr); gap: var(--s-4); }
+  .cat-row > a { grid-template-columns: 4.2rem minmax(0, 1fr); gap: var(--s-4); }
+  .cat-rail, .cat-rail:has(> .cat-more) { grid-auto-columns: 68%; padding-bottom: var(--s-6); }
   .c-blurb, .c-arrow { display: none; }
   .c-name { font-size: clamp(1.6rem, 8.4vw, 3rem); }
 }
@@ -225,8 +246,8 @@ html.reduced [data-scrub] .scrub-w { opacity: 1; }
 /* ---------- V3: un gesto breve por categoría (hover, foco o, en táctil, una vez al entrar) ----------
    Sutiles, sin emojis: el nombre "actúa" lo que dice. Desactivado con movimiento reducido. */
 @media (prefers-reduced-motion: no-preference) {
-  .cat-row a:is(:hover, :focus-visible) .c-name .ch, .cat-row.g-play .c-name .ch { animation: var(--g-anim) var(--g-dur, .7s) var(--ease-out) calc(var(--j) * var(--g-step, .03s)) both; }
-  .cat-row a:is(:hover, :focus-visible) .c-name, .cat-row.g-play .c-name { animation: var(--g-word, none) .9s var(--ease-out) both; }
+  .cat-row > a:is(:hover, :focus-visible) .c-name .ch, .cat-row.g-play .c-name .ch { animation: var(--g-anim) var(--g-dur, .7s) var(--ease-out) calc(var(--j) * var(--g-step, .03s)) both; }
+  .cat-row > a:is(:hover, :focus-visible) .c-name, .cat-row.g-play .c-name { animation: var(--g-word, none) .9s var(--ease-out) both; }
   [data-g="drip"]    { --g-anim: g-drip; --g-dur: .8s; }
   [data-g="jitter"]  { --g-anim: g-jitter; --g-dur: .45s; --g-step: .012s; }
   [data-g="settle"]  { --g-anim: g-settle; --g-dur: .9s; --g-step: .02s; }
@@ -242,7 +263,7 @@ html.reduced [data-scrub] .scrub-w { opacity: 1; }
   /* "Cero indirectas": una línea recta se traza bajo el nombre */
   [data-g="line"] { position: relative; }
   [data-g="line"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.08em; height: .05em; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease-out); }
-  .cat-row a:is(:hover, :focus-visible) [data-g="line"]::after, .cat-row.g-play [data-g="line"]::after { transform: scaleX(1); }
+  .cat-row > a:is(:hover, :focus-visible) [data-g="line"]::after, .cat-row.g-play [data-g="line"]::after { transform: scaleX(1); }
 }
 @keyframes g-drip    { 0% { transform: none; } 35% { transform: translateY(.14em) scaleY(1.08); } 100% { transform: none; } }
 @keyframes g-jitter  { 0%,100% { transform: none; } 20% { transform: translate(-.03em, .01em) rotate(-2deg); } 50% { transform: translate(.03em, -.01em) rotate(2deg); } 75% { transform: translate(-.015em, 0); } }

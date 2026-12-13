@@ -148,13 +148,16 @@ getProducts().then((list) => {
   // letras agrupadas por palabra: el salto de línea solo ocurre entre palabras
   const letters = (t) => { let j = 0; return t.split(' ').map((w) => `<span class="cw">${[...w].map((ch) => `<span class="ch" style="--j:${j++}">${escapeHTML(ch)}</span>`).join('')}</span>`).join(' '); };
   catList.innerHTML = cats.map((c, i) => {
+    const items = list.filter((p) => p.category === c.id);
+    const more = items.length > 4 ? `<a class="cat-more" href="shop.html?cat=${c.id}"><span>Ver los ${items.length}</span><span aria-hidden="true">→</span></a>` : '';
     return `<li class="cat-row reveal" style="--i:${i}">
       <a href="shop.html?cat=${c.id}" data-cat="${c.id}">
-        <span class="c-num">${String(i + 1).padStart(2, '0')}</span>
+        <span class="c-num"><small>Problema</small>#${i + 1}</span>
         <span class="c-main"><span class="sr-only">${escapeHTML(c.title)}</span><span class="c-name" data-g="${c.gesture}" aria-hidden="true">${letters(c.title)}</span><span class="c-label">${escapeHTML(c.name)}</span></span>
         <span class="c-blurb">${escapeHTML(c.blurb)}</span>
         <span class="c-arrow" aria-hidden="true">→</span>
-      </a></li>`;
+      </a>
+      <div class="cat-rail" role="list" aria-label="Productos de ${escapeHTML(c.name)}">${items.slice(0, 4).map((p) => `<div role="listitem">${productCard(p)}</div>`).join('')}${more}</div></li>`;
   }).join('');
   observeReveals(catList);
   // táctil: el gesto se reproduce una vez cuando la fila entra en pantalla
