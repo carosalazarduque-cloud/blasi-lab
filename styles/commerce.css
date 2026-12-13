@@ -85,6 +85,11 @@ input[type="range"] { width: 100%; accent-color: var(--ink); }
   .sort-pill { flex: 1; min-width: 0; }
   .sort-pill select { flex: 1; min-width: 0; font-size: 1rem; } /* 16px: iPhone no hace zoom */
 }
+@media (max-width: 440px) {
+  .sort-pill { padding: 0 2.1rem 0 1rem; }
+  .sort-pill::after { right: .95rem; }
+  .sort-pill__k { display: none; } /* en celular el texto de la opción necesita todo el espacio */
+}
 .active-filters { display: flex; flex-wrap: wrap; gap: .4rem; }
 .active-filters button { display: inline-flex; gap: .4rem; align-items: center; padding: .3rem .7rem; border-radius: var(--r-pill); background: var(--white); border: 1px solid var(--line); font-size: .78rem; }
 .empty-state { text-align: center; padding: var(--s-9) var(--s-5); border: 1px dashed var(--line); border-radius: var(--r-xl); }
