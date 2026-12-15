@@ -18,10 +18,6 @@ grid.innerHTML = skeletonCards(8);
 const [products, brands] = await Promise.all([getProducts(), getBrands()]).catch(() => [[], []]);
 const maxPrice = Math.ceil(Math.max(0, ...products.map((p) => p.price || 0)) / 1000) * 1000;
 price.max = maxPrice;
-if (!maxPrice) { // precios por definir: se esconden el filtro y el orden por precio
-  price.closest('fieldset').style.display = 'none';
-  sortSel.querySelectorAll('option[value^="price"]').forEach((o) => o.remove());
-}
 
 const countBy = (fn) => products.reduce((m, p) => { [].concat(fn(p)).forEach((k) => { m[k] = (m[k] || 0) + 1; }); return m; }, {});
 const catCount = countBy((p) => p.category);

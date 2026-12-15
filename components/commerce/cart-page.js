@@ -28,7 +28,7 @@ async function render() {
         <p class="label muted">${escapeHTML(p.brand)}${p.placeholder ? ' · <span class="ph-badge">Placeholder</span>' : ''}</p>
         <h3>${escapeHTML(p.name)}</h3>
         ${l.tone && p.tones?.length > 1 ? `<p class="muted small">${escapeHTML(p.optionName || 'Tono')}: ${escapeHTML(l.tone)}</p>` : ''}
-        ${l.unit !== null ? `<p class="muted small">${formatPrice(l.unit)} c/u</p>` : ''}
+        <p class="muted small">${formatPrice(l.unit)} c/u${p.testPrice ? ' · <span class="lab-test">precio de prueba</span>' : ''}</p>
         <div class="qty" role="group" aria-label="Cantidad de ${escapeHTML(p.name)}">
           <button type="button" data-dec="${l.key}" aria-label="Quitar una unidad">−</button>
           <input type="number" min="1" max="${max}" value="${l.qty}" data-qty="${l.key}" data-max="${max}" aria-label="Cantidad">
@@ -36,7 +36,7 @@ async function render() {
         </div>
         <button class="text-btn" type="button" data-remove="${l.key}">Quitar</button>
       </div>
-      <p class="line-total">${l.total !== null ? `<b>${formatPrice(l.total)}</b>` : ''}</p>
+      <p class="line-total"><b>${formatPrice(l.total)}</b></p>
     </li>`;
   }).join('')}</ul>`;
 
@@ -45,7 +45,7 @@ async function render() {
     <p class="label">Resumen</p>
     <div class="sum-row"><span>Subtotal</span><b>${formatPrice(s.subtotal)}</b></div>
     ${s.disc
-      ? `<div class="sum-row lab-disc"><span>BLASI PLAY −${s.disc.percent} %<br><small class="muted">${escapeHTML(s.disc.code)} · <button class="text-btn" type="button" data-rm-code>Quitar</button></small></span><b>${s.discount !== null ? `−${formatPrice(s.discount)}` : `−${s.disc.percent} %`}</b></div>`
+      ? `<div class="sum-row lab-disc"><span>BLASI PLAY −${s.disc.percent} %<br><small class="muted">${escapeHTML(s.disc.code)} · <button class="text-btn" type="button" data-rm-code>Quitar</button></small></span><b>−${formatPrice(s.discount)}</b></div>`
       : `<form class="lab-code" data-code-form novalidate>
           <label class="label muted" for="lab-code">Código BLASI PLAY</label>
           <div class="lab-code-row"><input id="lab-code" name="code" placeholder="DEMO-BLASI-XXXX-5" autocomplete="off" spellcheck="false" value="${hint ? escapeHTML(hint.code) : ''}"><button class="btn btn--ghost" type="submit">Aplicar</button></div>
@@ -53,8 +53,7 @@ async function render() {
           <p class="lab-code-err small" data-code-err role="alert" hidden></p>
         </form>`}
     <div class="sum-row"><span>Envío</span><span class="muted">Por confirmar</span></div>
-    <div class="sum-row total"><span>${s.priced ? 'Total de prueba' : 'Total'}</span><b>${formatPrice(s.total)}</b></div>
-    ${s.priced ? '' : '<p class="muted small">BLASI todavía está definiendo precios. Puedes probar el carrito y el pago simulado: no se cobra nada.</p>'}
+    <div class="sum-row total"><span>Total de prueba</span><b>${formatPrice(s.total)}</b></div>
     <a class="btn btn--block" href="checkout.html">Ir al checkout (demo) <span class="arrow" aria-hidden="true">→</span></a>
     <p class="muted small">BLASI LAB: compra simulada. No se hace ningún cobro y no se piden datos financieros reales.</p>`;
 }
