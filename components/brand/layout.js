@@ -228,18 +228,18 @@ async function renderDrawer() {
     return;
   }
   const products = await getProducts();
-  let subtotal = 0;
+  let subtotal = 0, priced = true;
   body.innerHTML = `<ul class="mini-lines" role="list">${items.map((l) => {
     const p = products.find((x) => x.id === l.id);
     if (!p) return '';
-    subtotal += (p.price || 0) * l.qty;
+    if (typeof p.price === 'number') subtotal += p.price * l.qty; else priced = false;
     return `<li class="mini-line">
       <a class="mini-media" href="producto.html?id=${p.id}">${imageFor(p, l.tone) ? `<img class="lab-img" src="${imageFor(p, l.tone).url}" alt="">` : artSVG(p.art, { label: false })}</a>
       <div><p class="mini-name">${escapeHTML(p.name)}</p><p class="muted small">${l.tone ? escapeHTML(l.tone) + ' · ' : ''}Cant. ${l.qty}</p>
       <button class="text-btn" type="button" data-remove="${l.key}">Quitar</button></div>
-      <p class="mini-price">${formatPrice((p.price || 0) * l.qty)}</p></li>`;
+      <p class="mini-price">${typeof p.price === 'number' ? formatPrice(p.price * l.qty) : ''}</p></li>`;
   }).join('')}</ul>`;
-  foot.innerHTML = `<div class="sum-row"><span>Subtotal</span><b>${formatPrice(subtotal)}</b></div>
+  foot.innerHTML = `<div class="sum-row"><span>Subtotal</span><b>${priced ? formatPrice(subtotal) : 'Precio por confirmar'}</b></div>
     <p class="muted small">Envío e impuestos se calculan al finalizar (por confirmar).</p>
     <a class="btn btn--block" href="carrito.html">Ver carrito y pagar (demo) <span class="arrow">→</span></a>`;
   body.querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', () => { cart.remove(b.dataset.remove); renderDrawer(); }));

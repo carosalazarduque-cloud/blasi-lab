@@ -27,7 +27,8 @@ if (!p) {
   const stockOf = (t) => (t ? t.stock ?? p.stock : p.stock);
   const stockInfo = (n) => ({
     cls: n === 0 ? 'out' : n <= 5 ? 'low' : '',
-    text: (n === 0 ? `${COPY.soldOut.quip} ${COPY.soldOut.info}.` : n <= 5 ? `Disponible · quedan ${n}` : `Disponible · ${n} unidades`) + (p.testStock ? ' <small class="lab-test">Inventario de prueba</small>' : ''),
+    text: p.testStock ? (n === 0 ? `${COPY.soldOut.quip} ${COPY.soldOut.info}.` : 'Disponible en la demo <small class="lab-test">Inventario por definir</small>')
+      : (n === 0 ? `${COPY.soldOut.quip} ${COPY.soldOut.info}.` : n <= 5 ? `Disponible · quedan ${n}` : `Disponible · ${n} unidades`),
   });
   const si = stockInfo(stockOf(start));
   const mainImg = start?.image || p.images?.[0];

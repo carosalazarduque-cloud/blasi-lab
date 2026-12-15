@@ -31,11 +31,11 @@ async function renderSummary(s) {
     <ul class="co-lines" role="list">${s.lines.map((l) => `<li>
       <span class="co-thumb">${l.image ? `<img class="lab-img" src="${l.image.url}" alt="">` : ''}<b>${l.qty}</b></span>
       <span><b>${escapeHTML(l.product.name)}</b><br><small class="muted">${l.tone && l.product.tones?.length > 1 ? escapeHTML(l.tone) : escapeHTML(l.product.brand)}</small></span>
-      <span>${formatPrice(l.total)}</span></li>`).join('')}</ul>
+      <span>${l.total !== null ? formatPrice(l.total) : ''}</span></li>`).join('')}</ul>
     <div class="sum-row"><span>Subtotal</span><b>${formatPrice(s.subtotal)}</b></div>
-    ${s.disc ? `<div class="sum-row lab-disc"><span>BLASI PLAY −${s.disc.percent} %<br><small class="muted">${escapeHTML(s.disc.code)}</small></span><b>−${formatPrice(s.discount)}</b></div>` : '<p class="muted small">¿Tienes código BLASI PLAY? Aplícalo en el <a href="carrito.html">carrito</a>.</p>'}
+    ${s.disc ? `<div class="sum-row lab-disc"><span>BLASI PLAY −${s.disc.percent} %<br><small class="muted">${escapeHTML(s.disc.code)}</small></span><b>${s.discount !== null ? `−${formatPrice(s.discount)}` : `−${s.disc.percent} %`}</b></div>` : '<p class="muted small">¿Tienes código BLASI PLAY? Aplícalo en el <a href="carrito.html">carrito</a>.</p>'}
     <div class="sum-row"><span>Envío</span><span class="muted">Por confirmar</span></div>
-    <div class="sum-row total"><span>Total de prueba</span><b>${formatPrice(s.total)}</b></div>
+    <div class="sum-row total"><span>${s.priced ? 'Total de prueba' : 'Total'}</span><b>${formatPrice(s.total)}</b></div>
     <p class="muted small">Precios e inventario de prueba. Nada de esto se cobra.</p>`;
 }
 
@@ -93,7 +93,7 @@ function stepPay(s, method = 'card', message = '') {
       <button class="btn btn--ghost" type="button" data-outcome="rejected">Simular pago rechazado</button>
       <button class="btn btn--ghost" type="button" data-outcome="pending">Simular pago pendiente</button>
     </div>
-    <p class="muted small">Total de prueba: <b>${formatPrice(s.total)}</b>. No se cobra nada.</p>
+    <p class="muted small">${s.priced ? `Total de prueba: <b>${formatPrice(s.total)}</b>. ` : ''}No se cobra nada.</p>
   </div>`;
   const panel = main.querySelector('[data-panel]');
   const paint = (id) => {
@@ -141,8 +141,8 @@ function stepResult(o) {
       <div><dt>Envío a</dt><dd>${escapeHTML(o.customer?.address || '—')}, ${escapeHTML(o.customer?.city || '')}</dd></div>
       <div><dt>Productos</dt><dd>${o.lines.map((l) => `${l.qty} × ${escapeHTML(l.name)}${l.tone && l.tone !== 'Única' ? ` (${escapeHTML(l.tone)})` : ''}`).join('<br>')}</dd></div>
       <div><dt>Subtotal</dt><dd>${formatPrice(o.subtotal)}</dd></div>
-      ${o.discount ? `<div><dt>BLASI PLAY</dt><dd>−${formatPrice(o.discount)} (${escapeHTML(o.discountCode)})</dd></div>` : ''}
-      <div><dt>Total de prueba</dt><dd><b>${formatPrice(o.total)}</b></dd></div>
+      ${o.discountCode ? `<div><dt>BLASI PLAY</dt><dd>${o.discount !== null ? `−${formatPrice(o.discount)}` : `−${o.discountPercent} %`} (${escapeHTML(o.discountCode)})</dd></div>` : ''}
+      <div><dt>${o.total !== null && o.total !== undefined ? 'Total de prueba' : 'Total'}</dt><dd><b>${formatPrice(o.total)}</b></dd></div>
     </dl>
     <a class="btn btn--ghost" href="shop.html">Seguir tomando malas decisiones <span class="arrow" aria-hidden="true">→</span></a>
   </div>`;
