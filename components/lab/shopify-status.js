@@ -8,6 +8,7 @@ import { mapProduct, getShopifyProducts } from '../../lib/shopify/products.js';
 import { toCartLines, createCart, CheckoutDisabledError } from '../../lib/shopify/cart.js';
 import { PRODUCTS, CATEGORIES } from '../../lib/catalog.js';
 import { escapeHTML } from '../../lib/format.js';
+import * as store from '../../lib/store.js';
 
 const host = document.querySelector('[data-shopify-status]');
 const ok = (b) => (b ? '<span class="sh-ok">✓</span>' : '<span class="sh-no">✗</span>');
@@ -29,7 +30,8 @@ async function connectionBlock() {
     try { count = (await getShopifyProducts(PRODUCTS)).length; } catch { /* sin permiso de productos */ }
     return `<div class="sh-card"><h2 class="sh-h">Conexión ${ok(true)}</h2>
       <p>Conectada a <b>${escapeHTML(shop.name)}</b> (${escapeHTML(SHOPIFY.domain)}) · moneda ${escapeHTML(shop.paymentSettings?.currencyCode || '—')} · Storefront API ${SHOPIFY.apiVersion}.</p>
-      <p>Productos visibles en el canal Headless: <b>${count}</b>. <span class="muted small">Los borradores no aparecen aquí: Shopify solo entrega productos activos y publicados en el canal.</span></p></div>`;
+      <p>Productos visibles en el canal Headless: <b>${count}</b>. <span class="muted small">Los borradores no aparecen aquí: Shopify solo entrega productos activos y publicados en el canal.</span></p>
+      <p>LAB está mostrando: <b>${(await store.getProducts(), store.productSource === 'shopify') ? 'los productos de Shopify' : 'el catálogo DEMO local (mientras los productos sigan en borrador)'}</b>.</p></div>`;
   } catch (e) {
     return `<div class="sh-card"><h2 class="sh-h">Conexión ${ok(false)}</h2><p>${escapeHTML(e.message)}</p></div>`;
   }
@@ -114,7 +116,7 @@ const pendingBlock = () => `<div class="sh-card"><h2 class="sh-h">Pendiente para
   host.innerHTML = `
     <div class="sh-chips">
       ${chip('Shopify', isConnected() ? 'Conectada' : 'Sin conectar', isConnected() ? 'good' : 'wait')}
-      ${chip('Catálogo en LAB', isConnected() ? 'Shopify + DEMO' : 'DEMO local', 'wait')}
+      ${chip('Catálogo en LAB', store.productSource === 'shopify' ? 'Shopify' : 'DEMO local', store.productSource === 'shopify' ? 'good' : 'wait')}
       ${chip('Precios', 'Ocultos', 'lock')}
       ${chip('Compras reales', 'Bloqueadas', 'lock')}
       ${chip('BLASI PLAY', 'Descuentos simulados', 'lock')}
