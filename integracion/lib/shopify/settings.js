@@ -18,7 +18,9 @@ export const SHOPIFY = {
   // etiqueta «precio-pendiente» y su precio es mayor que 0. Hoy todos la tienen → ningún precio se ve.
   // false = candado total (ningún precio, pase lo que pase en Shopify).
   showPrices: 'por-etiqueta',
-  realCheckout: false,   // ⛔ sin carritos/checkout reales de Shopify: no se puede comprar
+  // Autorizado por Carolina (19-dic) SOLO en BLASI LAB, para la compra de prueba con el pago de prueba de Shopify
+  // (Bogus Gateway: no cobra). La página oficial tiene su propio settings.js con realCheckout: false.
+  realCheckout: true,
   realDiscounts: false,  // ⛔ los descuentos de BLASI PLAY siguen simulados
 
   pendingPriceTag: 'precio-pendiente', // etiqueta que llevan los productos importados sin precio comercial

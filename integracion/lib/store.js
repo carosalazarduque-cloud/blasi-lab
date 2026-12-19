@@ -6,6 +6,7 @@ import { CONFIG, isShopifyConfigured } from './config.js';
 import { PRODUCTS, CATEGORIES, BRANDS, TONE_FAMILIES } from './catalog.js';
 import { SHOPIFY, isConnected } from './shopify/settings.js';
 import { getShopifyProducts } from './shopify/products.js';
+import { createCart, toCartLines } from './shopify/cart.js';
 
 export { CATEGORIES, TONE_FAMILIES };
 
@@ -29,7 +30,12 @@ export function getProducts() {
     if (isConnected()) {
       try {
         const list = await getShopifyProducts(PRODUCTS);
-        if (list.length) { productSource = 'shopify'; return list; }
+        if (list.length) {
+          // LAB: los productos activos de Shopify reemplazan su versión DEMO; el resto del DEMO se queda.
+          productSource = 'shopify';
+          const byId = new Map(list.map((p) => [p.id, p]));
+          return [...PRODUCTS.map((p) => byId.get(p.id) || p), ...list.filter((p) => !PRODUCTS.some((l) => l.id === p.id))];
+        }
       } catch { /* si Shopify falla, la página sigue con el catálogo local */ }
     }
     return PRODUCTS;
@@ -53,10 +59,8 @@ const CART_CREATE = `mutation CartCreate($lines: [CartLineInput!]) {
 /** Devuelve la URL de checkout de Shopify, o null si la tienda no está configurada o las compras reales están bloqueadas. */
 export async function createCheckout(lines) {
   if (!isShopifyConfigured() || !SHOPIFY.realCheckout) return null;
-  const data = await storefront(CART_CREATE, {
-    lines: lines.map((l) => ({ merchandiseId: l.variantId, quantity: l.qty })),
-  });
-  const { cart, userErrors } = data.cartCreate;
-  if (userErrors?.length) throw new Error(userErrors.map((e) => e.message).join('; '));
-  return cart.checkoutUrl;
+  const { lines: shopifyLines, missing } = toCartLines(lines, await getProducts());
+  if (missing.length || !shopifyLines.length) return null;
+  const cart = await createCart(shopifyLines);
+  return cart?.checkoutUrl || null;
 }

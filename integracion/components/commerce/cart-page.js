@@ -7,6 +7,8 @@ import { toast } from '../brand/layout.js';
 import { COPY } from '../../lib/brand-copy.js';
 import { summary, applyCode, removeDiscount, CODE_ERRORS } from '../../lib/lab/order.js';
 import { issuedDemoCode } from '../../lib/play/commerce.js';
+import { createCheckout } from '../../lib/store.js';
+import { SHOPIFY } from '../../lib/shopify/settings.js';
 
 const linesEl = document.querySelector('[data-cart-lines]');
 const sumEl = document.querySelector('[data-cart-summary]');
@@ -55,6 +57,7 @@ async function render() {
     <div class="sum-row"><span>Envío</span><span class="muted">Por confirmar</span></div>
     <div class="sum-row total"><span>${s.priced ? 'Total de prueba' : 'Total'}</span><b>${formatPrice(s.total)}</b></div>
     ${s.priced ? '' : '<p class="muted small">BLASI todavía está definiendo precios. Puedes probar el carrito y el pago simulado: no se cobra nada.</p>'}
+    ${SHOPIFY.realCheckout && s.priced && s.lines.every((l) => l.product.source === 'shopify') ? `<button class="btn btn--block" type="button" data-shopify-checkout>Pagar con Shopify (prueba, sin cobro) <span class="arrow" aria-hidden="true">→</span></button>` : ''}
     <a class="btn btn--block" href="checkout.html">Ir al checkout (demo) <span class="arrow" aria-hidden="true">→</span></a>
     <p class="muted small">BLASI LAB: compra simulada. No se hace ningún cobro y no se piden datos financieros reales.</p>`;
 }
@@ -69,6 +72,13 @@ document.addEventListener('submit', (e) => {
 
 document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-rm-code]')) { removeDiscount(); render(); return; }
+  const pay = e.target.closest('[data-shopify-checkout]');
+  if (pay) {
+    pay.disabled = true;
+    try { const url = await createCheckout(cart.items()); if (url) { location.href = url; return; } toast(COPY.checkoutPending); }
+    catch { toast(COPY.paymentError); }
+    pay.disabled = false; return;
+  }
   const t = e.target.closest('[data-inc],[data-dec],[data-remove]');
   if (!t) return;
   const line = cart.items().find((l) => l.key === (t.dataset.inc || t.dataset.dec || t.dataset.remove));

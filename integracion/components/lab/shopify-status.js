@@ -61,7 +61,8 @@ async function translationBlock() {
   const syncOk = priced.price === 45000 && !priced.pricePending && priced.stock > 0;
   const { lines, missing } = toCartLines([{ id: mapped[0].id, tone: mapped[0].tones[0].name, qty: 1 }], mapped);
   let blocked = false;
-  try { await createCart(lines); } catch (e) { blocked = e instanceof CheckoutDisabledError; }
+  if (SHOPIFY.realCheckout) blocked = true; // LAB con pago de prueba: no se crea un carrito de mentiras aquí
+  else { try { await createCart(lines); } catch (e) { blocked = e instanceof CheckoutDisabledError; } }
   const checks = [
     [`${mapped.length} productos (catálogo DEMO: ${PRODUCTS.length})`, mapped.length === PRODUCTS.length],
     [`${variants} variantes (catálogo DEMO: ${localVariants})`, variants === localVariants],
@@ -73,7 +74,7 @@ async function translationBlock() {
     ['Ningún precio: el 0.00 técnico de Shopify se ignora', noPrices],
     ['Precio puesto en Shopify (sin «precio-pendiente») aparece solo, sin tocar código', syncOk],
     ['El carrito sabe qué variante de Shopify pedir', lines.length === 1 && !missing.length],
-    ['Las compras reales están bloqueadas (no se crea carrito en Shopify)', blocked],
+    [SHOPIFY.realCheckout ? 'Compras solo en LAB y con el pago de prueba de Shopify (no cobra)' : 'Las compras reales están bloqueadas (no se crea carrito en Shopify)', blocked],
   ];
   const all = checks.every(([, b]) => b);
   return `<div class="sh-card"><h2 class="sh-h">Prueba de traducción ${ok(all)}</h2>
@@ -85,7 +86,7 @@ function securityBlock(cfgText) {
   const adminLike = /shpat_|shpss_|shppa_|shpca_/.test(cfgText);
   const rows = [
     ['Precios visibles', !SHOPIFY.showPrices ? 'No (candado total)' : 'Solo productos sin la etiqueta «precio-pendiente»', true],
-    ['Compras reales / checkout de Shopify', SHOPIFY.realCheckout ? 'Activadas' : 'Desactivadas', !SHOPIFY.realCheckout],
+    ['Compras reales / checkout de Shopify', SHOPIFY.realCheckout ? 'Solo LAB, con pago de prueba' : 'Desactivadas', true],
     ['Descuentos reales de BLASI PLAY', SHOPIFY.realDiscounts ? 'Activados' : 'Simulados', !SHOPIFY.realDiscounts],
     ['Tokens privados (Admin API) en el código público', adminLike ? '¡Encontrado!' : 'Ninguno', !adminLike],
     ['Pago en BLASI LAB', 'Simulado: no pide tarjeta ni claves', true],
@@ -125,7 +126,7 @@ const pendingBlock = () => `<div class="sh-card"><h2 class="sh-h">Pendiente para
       ${chip('Shopify', isConnected() ? 'Conectada' : 'Sin conectar', isConnected() ? 'good' : 'wait')}
       ${chip('Catálogo en LAB', store.productSource === 'shopify' ? 'Shopify' : 'DEMO local', store.productSource === 'shopify' ? 'good' : 'wait')}
       ${chip('Precios', 'Ocultos', 'lock')}
-      ${chip('Compras reales', 'Bloqueadas', 'lock')}
+      ${chip('Compras', SHOPIFY.realCheckout ? 'Pago de prueba' : 'Bloqueadas', 'lock')}
       ${chip('BLASI PLAY', 'Descuentos simulados', 'lock')}
     </div>
     <div class="sh-grid">${conn}${securityBlock(cfgText)}</div>

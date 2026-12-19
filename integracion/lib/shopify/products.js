@@ -58,7 +58,7 @@ export function mapProduct(n, local = []) {
   const amounts = variants.map((v) => Number(v.price?.amount)).filter((x) => Number.isFinite(x) && x > 0);
 
   return {
-    id: n.handle, handle: n.handle, shopifyId: n.id, source: 'shopify',
+    id: n.handle, handle: n.handle, shopifyId: n.id, source: 'shopify', tags,
     name: n.title, brand: n.vendor, productType: n.productType, category,
     optionName: single ? null : (n.options?.[0]?.name || 'Tono'),
     price: pricePending || !amounts.length ? null : Math.round(Math.min(...amounts)),
