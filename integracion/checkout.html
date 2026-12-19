@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es-CO" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Checkout de prueba — BLASI LAB</title>
+<meta name="description" content="Checkout simulado de BLASI LAB. No se hacen cobros.">
+<meta name="robots" content="noindex, nofollow"><!-- BLASI LAB: nunca indexar -->
+<link rel="icon" href="public/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/tokens.css"><link rel="stylesheet" href="styles/base.css"><link rel="stylesheet" href="styles/commerce.css"><link rel="stylesheet" href="styles/pages.css"><link rel="stylesheet" href="styles/lab.css">
+</head>
+<body class="page">
+<main id="main">
+  <section class="page-hero wrap">
+    <p class="label muted reveal">Checkout · simulación BLASI LAB</p>
+    <h1 class="page-title" data-split><span class="split-line" style="--i:0"><span>Firma aquí tu</span></span><span class="split-line" style="--i:1"><span><span class="accent">mala decisión.</span></span></span></h1>
+    <p class="lab-banner" role="note"><b>Esto es una demo.</b> No hay cobros, no hay pasarela real y no te vamos a pedir números de tarjeta, claves ni datos bancarios. Usa datos de prueba.</p>
+  </section>
+  <section class="wrap co-layout" data-checkout aria-live="polite">
+    <div class="co-main" data-co-main></div>
+    <aside class="summary co-summary" data-co-summary aria-label="Resumen del pedido"></aside>
+  </section>
+</main>
+<div data-footer></div>
+<script type="module" src="components/lab/checkout.js"></script>
+</body>
+</html>
